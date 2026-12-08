@@ -8,10 +8,10 @@ async function loadArchive(){try{const r=await fetch('/archive');if(!r.ok)throw 
 function groupKey(r){if(r[0]==='Incident IT'&&r[7])return r[5];if(r[6]==='signal'&&/^https?:/.test(r[7]))return publicationKey(r[7]);return publicationKey(r[5])}
 function groups(){
  const seen=new Map(),all=[...items(),...(archiveState?.rows||[])];
- for(const r of all){const id=publicationId(r)+'|'+(r[0]==='Incident IT'?r[2]:'');seen.set(id,bulletinReference(r[5]) && seen.has(id) ? newestPublications([seen.get(id),r])[0] : r)}
+ for(const r of all){const id=publicationId(r)+'|'+(r[0]==='Incident IT'?r[2]:'');seen.set(id,versionedBulletin(r[5]) && seen.has(id) ? newestPublications([seen.get(id),r])[0] : r)}
  const groups=new Map();
  for(const r of seen.values()){const id=groupKey(r);if(!groups.has(id))groups.set(id,[]);groups.get(id).push(r)}
- return [...groups].map(([id,rows])=>{rows.sort((a,b)=>Date.parse(b[2])-Date.parse(a[2]));const first=rows[0],incident=rows.find(r=>r[0]==='Incident IT'),official=rows.some(r=>r[0]!=='Réseaux sociaux'),ts=Date.parse(first[2]);return {id,rows,ts,title:first[3],status:incident?(incident[6]==='resolved'?'Résolu':'Confirmé par l’éditeur'):official?'Publication officielle':'Signalé',match:scope.some(t=>rows.some(r=>r.slice(0,5).join(' ').toLowerCase().includes(t.toLowerCase())||(t==='Cybersécurité'&&r[0]==='Alertes cyber'))),updated:rows.length>1&&previous&&rows.some(r=>Date.parse(r[2])<=previous)}}).sort((a,b)=>b.ts-a.ts)
+ return [...groups].map(([id,rows])=>{rows.sort((a,b)=>Date.parse(b[2])-Date.parse(a[2]));const first=rows[0],incident=rows.find(r=>r[0]==='Incident IT'),official=rows.some(r=>r[0]!=='Réseaux sociaux'),ts=Date.parse(first[2]);return {id,rows,ts,title:first[3],status:incident?(incident[6]==='resolved'?'Résolu':'Confirmé par l’éditeur'):official?'Publication officielle':'Signalé',match:scope.some(t=>rows.some(r=>r.slice(0,5).join(' ').toLowerCase().includes(t.toLowerCase())||(t==='Cybersécurité'&&(r[0]==='Alertes cyber'||r[0]==='Avis cyber')))),updated:rows.length>1&&previous&&rows.some(r=>Date.parse(r[2])<=previous)}}).sort((a,b)=>b.ts-a.ts)
 }
 function scheduleReport(){let rows=[];for(let i=0;i<3;i++){let start=new Date(2026,10,23);for(let n=1;n<1000;n++){let end=new Date(start);if(i===0)end.setDate(end.getDate()+7);else end.setMonth(end.getMonth()+1);if(+end>Date.now())break;rows.push({i,end,done:notes.some(x=>x.i===i&&x.ts>+start&&x.ts<=+end)});start=end}}return rows}
 function eventMode(m){mode=m;go(eventsTab)}
@@ -33,7 +33,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)ret
 const baseRender=render;render=function(){baseRender();extras()};
 setTimeout(loadArchive,0);setInterval(loadArchive,600000);
 
-const monthlyThemes = ['IA', 'Réglementation', 'Nouveaux métiers tech'];
+const monthlyThemes = [horizons[0], 'Réglementation', 'Nouveaux métiers tech'];
 const percentage = new Intl.NumberFormat('fr-FR', {style:'percent', maximumFractionDigits:1});
 const publicationMonth = new Intl.DateTimeFormat('fr-CA', {year:'numeric', month:'2-digit', timeZone:'Europe/Paris'});
 function monthKey(value) {
@@ -105,7 +105,7 @@ function renderMonthlyReview() {
   const rows = monthlyPublications();
   const relevant = rows.filter(([id])=>ratings[id]==='yes').length;
   const remaining = rows.filter(([id])=>!ratings[id]).length;
-  const missing = monthlyThemes.filter((_,i)=>!rows.some(([,r])=>r[0]===names[i]));
+  const missing = monthlyThemes.filter((_,i)=>!rows.some(([,r])=>horizonThemes[i].includes(r[0])));
   const covered = monthlyThemes.length - missing.length;
   const reached = goals.filter(goal=>goal.reached).length;
   const archiveAvailable = archiveState && !archiveError &&
@@ -115,7 +115,7 @@ function renderMonthlyReview() {
   const archiveWindow = archiveAvailable && monthEnd > archiveState.at - 190*day &&
     reviewMonth <= monthKey(archiveState.at);
   const feedAvailable = reviewMonth === monthKey(Date.now()) &&
-    [0,1,2,4,certAvisIndex].some(i=>db[i]?.ok);
+    sources.some((_,i)=>i!==3 && db[i]?.ok);
   const empty = archiveWindow || feedAvailable ? 'Aucune publication ce mois-ci' :
     busy || (!archiveState && !archiveError) ? 'Chargement des données' : 'Données indisponibles';
 

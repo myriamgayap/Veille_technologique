@@ -23,7 +23,11 @@ Dans **Vue d’ensemble** ou **Actions recommandées**, ouvrir **Mes technologie
 
 ## Sources et collecte
 
+**H1 · IA et cybersécurité** regroupe les publications IA et les alertes et avis de sécurité. Le raccourci H1 ouvre ce filtre dans le fil. La synthèse H1 reste hebdomadaire.
+
 - **CERT-FR** suit deux flux distincts. Les **alertes** alimentent le compteur **Alertes prioritaires**. Les **avis de sécurité** paraissent dans le fil avec le libellé **Avis**, leur date et le lien vers le bulletin. La référence CERT-FR identifie le bulletin lors d’une mise à jour. [Flux RSS officiels du CERT-FR](https://cert.cyber.gouv.fr/flux-rss/)
+- **Microsoft MSRC** alimente le fil **Avis cyber** avec les bulletins de sécurité Microsoft. Dans **Mes technologies**, choisir **Outlook**, ou rechercher une référence CVE dans le fil. [Guide des mises à jour de sécurité Microsoft](https://msrc.microsoft.com/update-guide)
+- **CISA · KEV** recense les vulnérabilités dont l’exploitation est confirmée, tous éditeurs confondus. La date affichée correspond à l’ajout au catalogue. [Catalogue CISA](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
 - **CNIL** fournit les publications sur la réglementation et la protection des données. **Microsoft Research** alimente la veille IA. **GitHub Status** fournit les incidents confirmés. Les messages de **BleepingComputer sur Bluesky** restent dans les signaux à vérifier jusqu’à leur validation.
 - Les ressources en consultation manuelle incluent les pages de statut Microsoft, l’ANSSI, son Observatoire des métiers et EUR-Lex. Le suivi local indique **Lien ouvert** lorsque le visiteur ouvre une de ces ressources.
 - Le navigateur interroge les flux à l’ouverture, puis chaque minute pendant la consultation. Il consulte l’archive au démarrage puis toutes les dix minutes. Le Worker conserve jusqu’à 2 500 entrées sur 190 jours. Les dates de première détection ou d’ajout au fil inconnues sont indiquées comme **Non mesuré**.
@@ -49,7 +53,8 @@ node --check dist/server/index.js
 ## Déployer sur Vercel
 
 1. Importer le dépôt Git dans Vercel et sélectionner **Other** comme préréglage. Pour un déploiement automatique, utiliser `main` comme branche de production.
-2. Utiliser la configuration de `vercel.json`, qui exécute `python3 build.py` et publie `public/`. Les redirections conservent les routes de collecte et d’archive existantes et relaient directement le flux officiel des avis CERT-FR.
-3. Pour activer aussi la collecte des nouveaux avis dans l’archive serveur, mettre à jour séparément le Worker avec `dist/server/index.js` et sa liaison de stockage `BUCKET`. Le déploiement du front Vercel suffit pour l’affichage des avis dans le fil.
+2. Utiliser la configuration de `vercel.json`, qui exécute `python3 build.py` et publie `public/`. Les redirections conservent les routes de collecte et d’archive existantes et relaient directement les flux officiels des avis CERT-FR et de Microsoft MSRC.
+3. Pour activer aussi la collecte des avis CERT-FR et Microsoft MSRC dans l’archive serveur, mettre à jour séparément le Worker avec `dist/server/index.js` et sa liaison de stockage `BUCKET`. Le déploiement du front Vercel suffit pour l’affichage des avis dans le fil.
+4. Le déploiement de production déclenche la collecte serveur quotidienne à 6 h UTC (7 h en hiver et 8 h en été à Paris). La route du cron sollicite le Worker d’archive. Déployer aussi le Worker mis à jour avec sa liaison de stockage `BUCKET` afin d’archiver Microsoft MSRC et CISA KEV. L’onglet **Sources** affiche le résultat du dernier contrôle par source.
 
 [Configuration des builds Vercel](https://vercel.com/docs/builds/configure-a-build)

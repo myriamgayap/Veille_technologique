@@ -1,6 +1,7 @@
 const actionsTab = tabs.push('Actions recommandées') - 1;
 const technologies = {
   'Microsoft 365': /\b(?:microsoft 365|office 365|m365|o365|exchange online|sharepoint|teams|outlook|onedrive)\b/i,
+  Outlook: /\boutlook\b/i,
   Azure: /\b(?:azure|entra id)\b/i,
   Fortinet: /\b(?:fortinet|fortios|fortigate|fortiproxy|fortimanager|fortiweb|forticlient|fortisiem)\b/i,
   Linux: /\b(?:linux|ubuntu|debian|red hat|rhel|suse|fedora)\b/i,

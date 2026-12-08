@@ -1,8 +1,8 @@
-const sourceThemes = ['Alertes cyber', 'IA et réglementation', 'IA', 'Incidents IT', 'Réseaux sociaux', 'Avis cyber'];
+const sourceThemes = ['Alertes cyber', 'IA et réglementation', 'IA', 'Incidents IT', 'Réseaux sociaux', 'Avis cyber', 'Avis cyber', 'Avis cyber'];
 const sourceEndpoints = [
   'https://www.cert.ssi.gouv.fr/alerte/feed/', 'https://www.cnil.fr/fr/rss.xml',
   'https://www.microsoft.com/en-us/research/feed/', 'https://www.githubstatus.com/api/v2/incidents/unresolved.json',
-  'https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor='+socialDid+'&limit=50', 'https://cert.cyber.gouv.fr/avis/feed/'
+  'https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor='+socialDid+'&limit=50', 'https://cert.cyber.gouv.fr/avis/feed/', 'https://api.msrc.microsoft.com/update-guide/rss', kevEndpoint
 ];
 const manualSources = [
   ['Publications ANSSI', 'Alertes cyber et métiers tech', 'https://cyber.gouv.fr/actualites/'],
@@ -48,10 +48,18 @@ function rememberPublications(rows, detected, enterFeed) {
   return count;
 }
 
+function officialSecurityPublication(row) {
+  return bulletinReference(row[5]) || row[1]===sources[msrcIndex] || row[1]===sources[kevIndex];
+}
+
+function showArchivedPublication(row) {
+  return row[0]==='IA' || row[0]==='Incident IT' || officialSecurityPublication(row);
+}
+
 function rememberArchive(state) {
   const rows = state.rows.filter(isPublication).map(archivePublication);
   rememberPublications(rows, null, false);
-  rememberPublications(rows.filter(row=>row[0]==='Incident IT' || bulletinReference(row[5])), Date.now(), true);
+  rememberPublications(rows.filter(showArchivedPublication), Date.now(), true);
   saveSources();
 }
 
@@ -99,7 +107,7 @@ function publicationDates(row) {
   return 'Publication · '+time(record?.published || row[9] || row[2])+
     ' · Première détection · '+measuredTime(record?.detected)+
     ' · Ajout au fil · '+measuredTime(record?.added)+
-    (bulletinReference(row[5]) && row[10] ? ' · Dernière mise à jour · '+time(row[10]) : '');
+    (versionedBulletin(row[5]) && row[10] ? ' · Dernière mise à jour · '+time(row[10]) : '');
 }
 
 function trackedPublications() {
@@ -109,7 +117,7 @@ function trackedPublications() {
     const id = publicationId(row);
     const previous = rows.get(id);
     // Retain the external association if only one copy includes it.
-    if (bulletinReference(row[5])) rows.set(id,newestPublications(previous ? [previous,row] : [row])[0]);
+    if (versionedBulletin(row[5])) rows.set(id,newestPublications(previous ? [previous,row] : [row])[0]);
     else if (!previous?.[7] || row[7]) rows.set(id,row);
   }
   return [...rows.values()].map(knownPublication).sort((a,b)=>Date.parse(b[2])-Date.parse(a[2]));
@@ -143,7 +151,7 @@ function eventComparisons(rows) {
     const firstTime = Date.parse(event[0][2]);
     if (monthKey(firstTime)!==sourceMonth) return [];
     const first = event.filter(row=>Date.parse(row[2])===firstTime);
-    const official = event.find(row=>row[0]==='Incident IT' || bulletinReference(row[5]));
+    const official = event.find(row=>row[0]==='Incident IT' || officialSecurityPublication(row));
     return [{event, first, official, firstTime}];
   });
 }
@@ -209,7 +217,9 @@ function renderSourceTracking() {
     <div class="row"><h2>Suivi des sources</h2><button onclick="collect()" ${busy?'disabled':''}>${busy?'Actualisation…':'Actualiser les flux'}</button></div>
     <p>Tentatives et résultats mesurés sur cet appareil. Bluesky en direct · ${esc(streamStatus)}.</p>
     ${sourceTable('Collectes automatiques',['Source interrogée','Thème','Dernière tentative','Dernier succès','Résultat','Nouveaux éléments'],attempts)}
+    <p>Collecte serveur quotidienne prévue · 6 h UTC (7 h en hiver, 8 h en été à Paris).</p>
     <p>Archive serveur · ${archiveError?'Indisponible':archiveState?'Dernier contrôle '+time(archiveState.at):'Chargement…'}</p>
+    ${archiveState ? '<ul>'+sources.map((name,i)=>{const status=archiveState.sources[i];return '<li>'+esc(name)+' · '+(status?.ok?'Dernier succès '+time(status.ts):status?'Dernier contrôle en échec · dernier succès '+time(status.ts):'Aucun contrôle serveur enregistré')+'</li>'}).join('')+'</ul>' : ''}
     <h2>Consultation manuelle</h2><div class="source-manual">${manual}</div>
     <h2>Signaux à vérifier</h2>${signals}
     <h2>Quelle source suivre en priorité ?</h2>
@@ -217,7 +227,7 @@ function renderSourceTracking() {
     <label>Mois <input type="month" id="source-month" value="${esc(sourceMonth)}" required></label></div>
     <p>${events.length} événement(s) comparé(s). La rapidité suit les dates publiées. La fiabilité couvre toutes les tentatives du mois pour chaque source.</p>
     ${sourceTable('Critères par source',['Source','Événements comparés','Rapidité','Fiabilité de la collecte','Pertinence'],ranking)}
-    <p>Les confirmations officielles proviennent du CERT-FR ou de GitHub Status. Le mois est celui du premier signalement.</p>
+    <p>Les confirmations officielles proviennent du CERT-FR, de Microsoft MSRC, de la CISA ou de GitHub Status. Le mois est celui du premier signalement.</p>
     ${comparisons || '<p>Données insuffisantes pour comparer des événements sur cette période.</p>'}
     <h3>Relier deux publications au même événement</h3>
     <form id="source-link-form" class="filters source-associations">

@@ -12,8 +12,22 @@
       "destination": "https://cert.cyber.gouv.fr/avis/feed/"
     },
     {
+      "source": "/feed/6",
+      "destination": "https://api.msrc.microsoft.com/update-guide/rss"
+    },
+    {
+      "source": "/feed/7",
+      "destination": "https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json"
+    },
+    {
       "source": "/feed/:id([0-4])",
       "destination": "https://observatoire-signal-myriam.brightcress3.chatgpt.site/feed/:id"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/collect-daily",
+      "schedule": "0 6 * * *"
     }
   ]
 }
