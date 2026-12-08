@@ -58,7 +58,11 @@ async function collect() {
         }).filter(row=>isPublication(row) && (i!==2 || /AI|machine learning|language model|artificial intelligence/i.test(row[3]+' '+row[4])));
       }
       if (i!==3) {
-        data.rows = newestPublications([...(db[i]?.rows || []), ...updates]).slice(-600);
+        const merged = newestPublications([...(db[i]?.rows || []), ...updates]);
+        if (i===msrcIndex || i===kevIndex) {
+          merged.sort((a,b)=>Date.parse(a[10] || a[2])-Date.parse(b[10] || b[2]));
+        }
+        data.rows = merged.slice(-600);
       }
       endSourceAttempt(i, attempts[i], updates);
       db[i] = {...data,ok:true,ts:Date.now()};

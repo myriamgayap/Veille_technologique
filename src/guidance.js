@@ -16,7 +16,10 @@ function matchesTechnologies(text) {
   return !selectedTechnologies.length || selectedTechnologies.some(name=>technologies[name].test(text));
 }
 
-const rowTechnology = row=>row.slice(0,6).join(' ');
+const rowTechnology = row=>[
+  ...row.slice(0,6),
+  microsoftCve(row[5])==='CVE-2026-145693' || /\bOWA\b/i.test(row[3]+' '+row[4]) ? 'Outlook' : ''
+].join(' ');
 
 function technologyFilter() {
   return `<details class="panel technology-filter" ${technologiesOpen?'open':''}>
