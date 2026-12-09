@@ -8,7 +8,8 @@ Ce site de veille cyber et IT rassemble des bulletins de sécurité, des inciden
 
 | Rubrique | À quoi elle sert | Exemple d’utilisation |
 | --- | --- | --- |
-| Vue d’ensemble | Voir les faits marquants de la semaine, les indicateurs et le fil de veille. Le fil se filtre par texte, thème, source, période et technologies. | Ouvrir **Mes technologies**, cocher Fortinet et Linux, puis chercher un bulletin par produit ou CVE. |
+| Vue d’ensemble | Accéder en un clic aux nouveautés, incidents et actions, puis voir les faits marquants de la semaine, les indicateurs et le fil de veille. Le fil se filtre par texte, thème, source, période et technologies. | Ouvrir **Mes technologies**, cocher Fortinet et Linux, puis chercher un bulletin par produit ou CVE. |
+| Actualités IA & tech | Consulter les nouveautés séparément des incidents et des alertes cyber. | Comparer un modèle Hugging Face, ou voir ce qu’un changement GitHub implique pour un workflow. |
 | Incidents IT | Suivre automatiquement les incidents ouverts sur GitHub Status. Azure, Outlook et Microsoft 365 se vérifient manuellement sur les pages officielles de Microsoft. Les incidents propres à une organisation se consultent dans son centre d’administration. | Vérifier un incident GitHub puis ouvrir **Que faire ?** pour préparer la reprise. |
 | Synthèses | Rédiger et conserver les synthèses à partir du carnet de veille. L’encadré **Ce qui a changé** affiche les évolutions vérifiables dans les historiques datés depuis la dernière synthèse enregistrée, ou les dernières évolutions connues lors d’une première consultation. | Retrouver l’annonce du rétablissement d’un composant GitHub et joindre l’incident à sa synthèse. |
 | Sources | Contrôler les tentatives de collecte, ouvrir les liens manuels, comparer les sources par thème et par mois, et valider les signaux Bluesky avant leur ajout au fil. | Vérifier si le flux des avis CERT-FR est indisponible ou s’il n’a simplement rien publié de nouveau. |
@@ -21,7 +22,17 @@ Le bouton **Que faire ?** s’affiche sur les alertes et incidents associés à 
 
 Dans **Vue d’ensemble** ou **Actions recommandées**, ouvrir **Mes technologies** pour sélectionner une ou plusieurs technologies. Une publication ou une fiche est retenue lorsqu’elle correspond à au moins une sélection. Le navigateur conserve ce choix sur cet appareil. **Tout afficher** efface ce filtre. **Mon périmètre** règle séparément le suivi personnel des événements.
 
+Les actualités et les avis cyber sans fiche dédiée ont aussi un bouton **Que faire ?** : il affiche qui peut être concerné, une prochaine étape et un contrôle à faire. Ces conseils sont proposés par le site et clairement distincts des recommandations officielles. Une annonce n’est pas une urgence et une vulnérabilité n’est prioritaire pour toi que si ton environnement est concerné.
+
 ## Sources et collecte
+
+La rubrique **Actualités IA & tech** donne la priorité aux sources anglophones, mais affiche les titres et les conseils en français. Les liens mènent aux publications originales :
+
+- **[OpenAI](https://openai.com/news/)**, **[Google DeepMind](https://deepmind.google/blog/)** et **[Hugging Face](https://huggingface.co/blog)** pour les annonces IA et les modèles ouverts.
+- **[GitHub Changelog](https://github.blog/changelog/)** et **[Cloudflare Blog](https://blog.cloudflare.com/)** pour les nouveautés DevOps, réseau et cloud.
+- **[Ars Technica (IT)](https://arstechnica.com/information-technology/)** pour un regard indépendant et **[Next](https://next.ink/)** pour le contexte francophone.
+
+Les flux sont déclarés dans `src/editorial-sources.json`. Les routes Vercel `/feed/8` à `/feed/14` permettent leur lecture côté navigateur. Les titres revus manuellement sont dans `src/editorial-fr.json`. Pour traduire automatiquement les nouveaux titres, déployer le Worker mis à jour avec son stockage `BUCKET`, puis y configurer les secrets `AZURE_TRANSLATOR_KEY` et, si nécessaire, `AZURE_TRANSLATOR_REGION`. [Documentation Azure Translator](https://learn.microsoft.com/en-us/azure/ai-services/translator/text-translation/reference/v3/translate). Seuls des titres publics sont envoyés au traducteur. Les titres déjà traduits sont réutilisés et le nombre de nouveaux titres traités par collecte est limité. Sans service de traduction configuré, seuls les titres français et les traductions revues sont affichés ; les titres bruts en anglais des nouveaux flux ne sont pas publiés. Aucun changement de rythme de collecte ni d’alerte par e-mail.
 
 **H1 · IA et cybersécurité** regroupe les publications IA et les alertes et avis de sécurité. Le raccourci H1 ouvre ce filtre dans le fil. La synthèse H1 reste hebdomadaire.
 
@@ -47,7 +58,8 @@ Pour contrôler la syntaxe des fichiers générés avec Node.js :
 
 ```sh
 node --check public/app.js
-node --check dist/server/index.js
+node --input-type=module --check < dist/server/index.js
+node --test tests/editorial-worker.test.mjs
 ```
 
 ## Déployer sur Vercel

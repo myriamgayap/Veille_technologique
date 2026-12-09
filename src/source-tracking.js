@@ -1,8 +1,8 @@
-const sourceThemes = ['Alertes cyber', 'IA et réglementation', 'IA', 'Incidents IT', 'Réseaux sociaux', 'Avis cyber', 'Avis cyber', 'Avis cyber'];
+const sourceThemes = ['Alertes cyber', 'IA et réglementation', 'IA', 'Incidents IT', 'Réseaux sociaux', 'Avis cyber', 'Avis cyber', 'Avis cyber', ...editorialSources.map(source=>source.theme)];
 const sourceEndpoints = [
   'https://www.cert.ssi.gouv.fr/alerte/feed/', 'https://www.cnil.fr/fr/rss.xml',
   'https://www.microsoft.com/en-us/research/feed/', 'https://www.githubstatus.com/api/v2/incidents/unresolved.json',
-  'https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor='+socialDid+'&limit=50', 'https://cert.cyber.gouv.fr/avis/feed/', 'https://api.msrc.microsoft.com/update-guide/rss', kevEndpoint
+  'https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor='+socialDid+'&limit=50', 'https://cert.cyber.gouv.fr/avis/feed/', 'https://api.msrc.microsoft.com/update-guide/rss', kevEndpoint, ...editorialSources.map(source=>source.feed)
 ];
 const manualSources = [
   ['Publications ANSSI', 'Alertes cyber et métiers tech', 'https://cyber.gouv.fr/actualites/'],
@@ -53,7 +53,7 @@ function officialSecurityPublication(row) {
 }
 
 function showArchivedPublication(row) {
-  return row[0]==='IA' || row[0]==='Incident IT' || officialSecurityPublication(row);
+  return row[0]==='IA' || row[0]==='Nouveautés tech' || row[0]==='Incident IT' || officialSecurityPublication(row);
 }
 
 function rememberArchive(state) {
@@ -186,7 +186,7 @@ function renderSourceTracking() {
     <small>${theme}<span data-manual-status="${i}">${manualStatus(url)}</span></small></article>`).join('');
 
   const pending = rows.filter(row=>socialSignal(row) && !sourceState.records[publicationId(row)]?.decision);
-  const signals = pending.map(row=>`<article><h3>${esc(row[3])}</h3><p>${esc(row[1])} · ${link(row[5],'Ouvrir la source')}</p>
+  const signals = pending.map(row=>`<article><h3>${esc(frenchLegacyRow(row)[3])}</h3><p>${esc(row[1])} · ${link(row[5],'Ouvrir la source')}</p>
     <p><small>${publicationDates(row)}</small></p>
     <div class="filters"><button data-signal="accepted" data-id="${esc(publicationId(row))}">Ajouter au fil</button>
     <button data-signal="dismissed" data-id="${esc(publicationId(row))}">Écarter</button></div></article>`).join('') || '<p>Aucun signal à vérifier.</p>';
@@ -210,8 +210,8 @@ function renderSourceTracking() {
     <p>Premier signalement · ${esc([...new Set(first.map(row=>row[1]))].join(', '))} · ${time(firstTime)}</p>
     <p>Confirmation officielle · ${official ? esc(official[1])+' · '+time(official[2]) : 'Non identifiée'}</p>
     <p>Délai · ${official ? delayText(Date.parse(official[2])-firstTime) : 'Non mesuré'}</p>
-    <details data-source-details="${esc(publicationId(event[0]))}"><summary>Publications associées (${event.length})</summary>${event.map(row=>`<p>${link(row[5],row[3])} · ${esc(row[1])}<br><small>${publicationDates(row)}</small></p>`).join('')}</details></article>`).join('');
-  const options = comparableRows.map(row=>`<option value="${esc(publicationId(row))}">${esc(row[3])} · ${esc(row[1])} · ${date(row[2])}</option>`).join('');
+    <details data-source-details="${esc(publicationId(event[0]))}"><summary>Publications associées (${event.length})</summary>${event.map(row=>`<p>${link(row[5],frenchLegacyRow(row)[3])} · ${esc(row[1])}<br><small>${publicationDates(row)}</small></p>`).join('')}</details></article>`).join('');
+  const options = comparableRows.map(row=>`<option value="${esc(publicationId(row))}">${esc(frenchLegacyRow(row)[3])} · ${esc(row[1])} · ${date(row[2])}</option>`).join('');
 
   view.innerHTML = `<section class="kpi-panel source-tracking">
     <div class="row"><h2>Suivi des sources</h2><button onclick="collect()" ${busy?'disabled':''}>${busy?'Actualisation…':'Actualiser les flux'}</button></div>
@@ -235,7 +235,7 @@ function renderSourceTracking() {
       <label>Deuxième publication <select id="source-link-second" required><option value="">Choisir une publication</option>${options}</select></label>
       <button type="submit">Relier</button><span id="source-link-message" role="status"></span>
     </form>
-    <details data-source-details="observed"><summary>Publications observées (${rows.length})</summary>${rows.map(row=>`<p>${link(row[5],row[3])} · ${esc(row[1])}<br><small>${publicationDates(row)}</small></p>`).join('')}</details>
+    <details data-source-details="observed"><summary>Publications observées (${rows.length})</summary>${rows.map(row=>`<p>${link(row[5],frenchLegacyRow(row)[3])} · ${esc(row[1])}<br><small>${publicationDates(row)}</small></p>`).join('')}</details>
     </section>`;
   for (const detail of view.querySelectorAll('[data-source-details]')) detail.open = openSections.includes(detail.dataset.sourceDetails);
   $('#source-theme').onchange = event=>{sourceTheme=event.target.value;renderSourceTracking();$('#source-theme').focus()};

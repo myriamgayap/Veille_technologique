@@ -1,0 +1,14 @@
+{
+  "https://openai.com/index/mazda-openai-automotive-design-astra": "Mazda et OpenAI explorent la conception automobile avec Astra",
+  "https://openai.com/index/vulnerability-response-with-ai": "OpenAI présente une approche coordonnée de réponse aux vulnérabilités critiques",
+  "https://huggingface.co/blog/recall-eval": "Recall-eval : mesurer ce qu’un agent IA retrouve dans sa mémoire",
+  "https://huggingface.co/blog/allenai/specter3": "SPECTER3 : des représentations vectorielles pour la recherche scientifique et les brevets",
+  "https://huggingface.co/blog/ssh-post-quantum": "Hugging Face annonce le SSH post-quantique sur le Hub",
+  "https://blog.github.com/changelog/2026-12-08-dependabot-will-require-docker-v23-or-higher-ga": "Dependabot exigera Docker 23 ou supérieur sur les serveurs d’exécution auto-hébergés",
+  "https://blog.github.com/changelog/2026-12-08-dependabot-alerts-on-inactive-repos-on-github-com-move-to-cold-storage-ga": "GitHub suspend désormais les alertes Dependabot des dépôts inactifs",
+  "https://blog.github.com/changelog/2026-12-08-secret-scanning-alerts-for-github-actions-workflow-logs": "La détection de secrets dans les journaux GitHub Actions est disponible",
+  "https://deepmind.google/blog/nano-banana-3-brings-precise-creative-control-to-your-images": "Google DeepMind présente Nano Banana 3 pour mieux contrôler la retouche d’images",
+  "https://blog.cloudflare.com/consent-aware-rum-zaraz": "Cloudflare introduit une mesure d’usage web qui tient compte du consentement avec Zaraz",
+  "https://blog.cloudflare.com/project-quantum-leap": "Cloudflare vise une adoption complète de la cryptographie post-quantique en 2027",
+  "https://arstechnica.com/security/2026/12/msft-president-says-ai-models-converse-using-language-humans-dont-understand": "Selon Microsoft, les modèles d’IA communiquent d’une manière difficile à interpréter"
+}

@@ -17,7 +17,7 @@ function matchesTechnologies(text) {
 }
 
 const rowTechnology = row=>[
-  ...row.slice(0,6),
+  ...row.slice(0,6), row[13],
   microsoftCve(row[5])==='CVE-2026-145693' || /\bOWA\b/i.test(row[3]+' '+row[4]) ? 'Outlook' : ''
 ].join(' ');
 
@@ -132,7 +132,7 @@ function githubActionCards() {
       return details.length ? [{at:update.at,text:details.join(' ')}] : [];
     });
     return {
-      type:'Panne', title:last.title || 'Incident GitHub', origin, originLabel:'Incident GitHub Status',
+      type:'Panne', title:githubFrenchTitle(components,last.status), origin, originLabel:'Incident GitHub Status',
       source:origin, sourceLabel:'GitHub Status', updated:last.at, changes,
       affected:components.length ? 'GitHub · '+components.join(', ') : 'GitHub · le détail des composants ou des régions n’est pas disponible dans les données reçues.',
       impact:relatedUpdate ? 'Dernier état publié : '+(githubStatuses[last.status] || 'voir l’incident')+'. Le bulletin officiel précise quelles opérations sont touchées.' :
@@ -152,12 +152,14 @@ function actionButton(row, cards) {
   const id = publicationId(row);
   const hasCard = bulletinReference(row[5])==='CERTFR-2024-ALE-004' ||
     (row[1]===sources[3] && (cards || guidanceCards()).some(card=>publicationKey(card.origin)===id));
-  return hasCard ? ` <button type="button" data-action-card="${esc(id)}">Que faire ?</button>` : '';
+  return hasCard || contextualAction(row) ? ` <button type="button" data-action-card="${esc(id)}">Que faire ?</button>` : '';
 }
 
 function renderActions() {
   const cards = guidanceCards();
   const active = cards.find(card=>publicationKey(card.origin)===activeAction);
+  const contextualRow = !active && activeAction && items().find(row=>publicationId(row)===activeAction);
+  const contextual = contextualRow && contextualAction(contextualRow);
   const filtered = cards.filter(card=>matchesTechnologies([card.title,card.affected,card.sourceLabel].join(' ')));
   function cardMarkup(card) {
     const recovery = card.type==='Panne' ? 'À reprendre après le rétablissement' : 'À vérifier après correction';
@@ -166,16 +168,17 @@ function renderActions() {
       <h4>Suis-je concernée ?</h4><p>${esc(card.affected)}</p><p>${esc(card.impact)}</p>
       <h4>Que faire maintenant ?</h4><p><strong>Informations et recommandations officielles</strong></p>
       ${card.editors.map(([label,text])=>`<p><strong>${label}</strong> · ${esc(text)}</p>`).join('')}
-      ${card.officialUpdate ? `<p><small>Message de GitHub · ${time(card.officialUpdate.at)}</small></p><p>${esc(card.officialUpdate.body)}</p>` : ''}
+      ${card.officialUpdate ? `<p><small>Message de GitHub · ${time(card.officialUpdate.at)}</small></p><p>Lire le détail dans le dernier message officiel.</p>` : ''}
       <h4>Comment continuer à travailler ?</h4>
       <p><strong>Conseil pratique proposé par le site</strong> · ${esc(card.continuity)}</p>
       <p><strong>${recovery}</strong> · ${esc(card.verification)}</p></article>`;
   }
+  const back = '<button type="button" data-back-actions>Voir toutes les fiches</button>';
   view.innerHTML = '<h2>Actions recommandées</h2>'+technologyFilter()+
-    (active ? '<button type="button" data-back-actions>Voir toutes les fiches</button>'+cardMarkup(active) :
+    (active ? back+cardMarkup(active) : contextual ? back+contextualActionMarkup(contextual) : actionDesk()+(
     filtered.map(card=>`<article><span class="tag">${card.type}</span><h3>${esc(card.title)}</h3><p><small>Dernière mise à jour · ${card.type==='Vulnérabilité' ? date(card.updated) : time(card.updated)}</small></p>
     <button type="button" data-action-card="${esc(publicationKey(card.origin))}">Que faire ?</button></article>`).join('') ||
-    '<div class="panel">Aucune fiche pour les technologies sélectionnées.</div>');
+    '<div class="panel">Aucune fiche pour les technologies sélectionnées.</div>'));
 }
 
 function changesPanel() {

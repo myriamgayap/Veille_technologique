@@ -1,0 +1,9 @@
+[
+  {"name":"OpenAI","theme":"IA","language":"en","site":"https://openai.com/news/","feed":"https://openai.com/news/rss.xml","guide":"ai"},
+  {"name":"Hugging Face","theme":"IA","language":"en","site":"https://huggingface.co/blog","feed":"https://huggingface.co/blog/feed.xml","guide":"models"},
+  {"name":"GitHub Changelog","theme":"Nouveautés tech","language":"en","site":"https://github.blog/changelog/","feed":"https://github.blog/changelog/feed/","guide":"devops"},
+  {"name":"Next","theme":"Nouveautés tech","language":"fr","site":"https://next.ink/","feed":"https://next.ink/feed/","guide":"read"},
+  {"name":"Google DeepMind","theme":"IA","language":"en","site":"https://deepmind.google/blog/","feed":"https://deepmind.google/blog/feed/basic/","guide":"ai"},
+  {"name":"Cloudflare Blog","theme":"Nouveautés tech","language":"en","site":"https://blog.cloudflare.com/","feed":"https://blog.cloudflare.com/rss/","guide":"cloud"},
+  {"name":"Ars Technica · IT","theme":"Nouveautés tech","language":"en","site":"https://arstechnica.com/information-technology/","feed":"https://arstechnica.com/information-technology/feed/","guide":"read"}
+]

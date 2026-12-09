@@ -22,6 +22,34 @@
     {
       "source": "/feed/:id([0-4])",
       "destination": "https://observatoire-signal-myriam.brightcress3.chatgpt.site/feed/:id"
+    },
+    {
+      "source": "/feed/8",
+      "destination": "https://openai.com/news/rss.xml"
+    },
+    {
+      "source": "/feed/9",
+      "destination": "https://huggingface.co/blog/feed.xml"
+    },
+    {
+      "source": "/feed/10",
+      "destination": "https://github.blog/changelog/feed/"
+    },
+    {
+      "source": "/feed/11",
+      "destination": "https://next.ink/feed/"
+    },
+    {
+      "source": "/feed/12",
+      "destination": "https://deepmind.google/blog/feed/basic/"
+    },
+    {
+      "source": "/feed/13",
+      "destination": "https://blog.cloudflare.com/rss/"
+    },
+    {
+      "source": "/feed/14",
+      "destination": "https://arstechnica.com/information-technology/feed/"
     }
   ],
   "crons": [
