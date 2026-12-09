@@ -26,13 +26,13 @@ Les actualités et les avis cyber sans fiche dédiée ont aussi un bouton **Que 
 
 ## Sources et collecte
 
-La rubrique **Actualités IA & tech** donne la priorité aux sources anglophones, mais affiche les titres et les conseils en français. Les liens mènent aux publications originales :
+La rubrique **Actualités IA & tech** donne la priorité aux sources anglophones, avec leurs titres originaux et des conseils en anglais pour les sources anglophones. Le bouton « Version française si disponible » affiche les traductions vérifiées et des conseils en français. Les liens mènent aux publications originales :
 
 - **[OpenAI](https://openai.com/news/)**, **[Google DeepMind](https://deepmind.google/blog/)** et **[Hugging Face](https://huggingface.co/blog)** pour les annonces IA et les modèles ouverts.
 - **[GitHub Changelog](https://github.blog/changelog/)** et **[Cloudflare Blog](https://blog.cloudflare.com/)** pour les nouveautés DevOps, réseau et cloud.
 - **[Ars Technica (IT)](https://arstechnica.com/information-technology/)** pour un regard indépendant et **[Next](https://next.ink/)** pour le contexte francophone.
 
-Les flux sont déclarés dans `src/editorial-sources.json`. Les routes Vercel `/feed/8` à `/feed/14` permettent leur lecture côté navigateur. Les titres revus manuellement sont dans `src/editorial-fr.json`. Pour traduire automatiquement les nouveaux titres, déployer le Worker mis à jour avec son stockage `BUCKET`, puis y configurer les secrets `AZURE_TRANSLATOR_KEY` et, si nécessaire, `AZURE_TRANSLATOR_REGION`. [Documentation Azure Translator](https://learn.microsoft.com/en-us/azure/ai-services/translator/text-translation/reference/v3/translate). Seuls des titres publics sont envoyés au traducteur. Les titres déjà traduits sont réutilisés et le nombre de nouveaux titres traités par collecte est limité. Sans service de traduction configuré, seuls les titres français et les traductions revues sont affichés ; les titres bruts en anglais des nouveaux flux ne sont pas publiés. Aucun changement de rythme de collecte ni d’alerte par e-mail.
+Les flux sont déclarés dans `src/editorial-sources.json`. Les routes Vercel `/feed/8` à `/feed/14` permettent leur lecture côté navigateur. Les traductions revues sont dans `src/editorial-fr.json`. Un titre sans traduction reste visible dans sa langue d’origine. La collecte et l’archivage n’ont pas besoin d’un service de traduction. Aucun changement de rythme de collecte ni d’alerte par e-mail.
 
 **H1 · IA et cybersécurité** regroupe les publications IA et les alertes et avis de sécurité. Le raccourci H1 ouvre ce filtre dans le fil. La synthèse H1 reste hebdomadaire.
 

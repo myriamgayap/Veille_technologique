@@ -16,7 +16,7 @@ const h1Filter = horizons[0];
 const sources=['CERT-FR','CNIL','Microsoft Research','GitHub Status','BleepingComputer · Bluesky','CERT-FR · Avis','Microsoft MSRC','CISA · KEV',...editorialSources.map(source=>source.name)], urls=['https://www.cert.ssi.gouv.fr/alerte/','https://www.cnil.fr/fr','https://www.microsoft.com/en-us/research/blog/','https://www.githubstatus.com/','https://bsky.app/profile/bleepingcomputer.com','https://cert.cyber.gouv.fr/avis/','https://msrc.microsoft.com/update-guide','https://www.cisa.gov/known-exploited-vulnerabilities-catalog',...editorialSources.map(source=>source.site)];
 const relevanceTab=4, eventsTab=5, scopeTab=6;
 let db=JSON.parse(localStorage.signalDB||'{}'),notes=JSON.parse(localStorage.signalNotes||'[]'),tab=location.hash==='#pertinence'?relevanceTab:0,theme='',src='',q='',period=30,days=0,busy=false;
-const persist=()=>{localStorage.signalDB=JSON.stringify(db)},items=()=>newestPublications([...(archiveState?.rows || []).filter(showArchivedPublication), ...feedCandidates(), ...savedSignals()].filter(isPublication).filter(visiblePublication)).map(knownPublication).map(frenchLegacyRow).sort((a,b)=>Date.parse(b[10] || b[2])-Date.parse(a[10] || a[2])),recent=(r,n)=>Date.now()-Date.parse(r[2])<=n*day,ok=i=>db[i]?.ok&&Date.now()-db[i].ts<day/24,link=(u,t)=>/^https?:\/\//i.test(u)?'<a target="_blank" rel="noopener" href="'+esc(u)+'">'+esc(t)+'</a>':'';
+const persist=()=>{localStorage.signalDB=JSON.stringify(db)},items=()=>newestPublications([...(archiveState?.rows || []).filter(showArchivedPublication), ...feedCandidates(), ...savedSignals()].filter(isPublication).filter(visiblePublication)).map(knownPublication).map(frenchLegacyRow).map(editorialDisplayRow).sort((a,b)=>Date.parse(b[10] || b[2])-Date.parse(a[10] || a[2])),recent=(r,n)=>Date.now()-Date.parse(r[2])<=n*day,ok=i=>db[i]?.ok&&Date.now()-db[i].ts<day/24,link=(u,t)=>/^https?:\/\//i.test(u)?'<a target="_blank" rel="noopener" href="'+esc(u)+'">'+esc(t)+'</a>':'';
 async function collect() {
   if (busy) return;
   busy = true;
@@ -46,11 +46,10 @@ async function collect() {
         if (doc.querySelector('parsererror') || !['rss','feed','RDF'].includes(doc.documentElement.localName)) throw Error();
         updates = [...doc.querySelectorAll('item,entry')].map(entry=>{
           const get = key=>entry.getElementsByTagName(key)[0]?.textContent || '';
-          let title = get('title');
+          const title = get('title');
           const editorial = editorialSources[i-kevIndex-1];
           const theme = editorial?.theme ?? (i===0 ? names[3] : (i===certAvisIndex || i===msrcIndex) ? names[5] : i===2 || /intelligence artificielle|\bIA\b/i.test(title) ? names[0] : names[1]);
           const url = entry.querySelector('link')?.getAttribute('href') || get('link');
-          if (editorial?.language==='en') title = editorialFrench[publicationKey(url)] || '';
           const body = editorial ? '' : new DOMParser().parseFromString(get('description') || get('summary'),'text/html').body.textContent.slice(0,320);
           const published = get('pubDate') || get('published') || get('dc:date') || get('updated');
           const updated = get('updated') || get('modified');

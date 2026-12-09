@@ -23,7 +23,6 @@ async function archive(env){
  if(Date.now()-(old.at||0)<600000)return Response.json(old);
  let results=await Promise.all(feeds.map(async(url,i)=>{try{let r=await fetch(url,{signal:AbortSignal.timeout(9000)});if(!r.ok)throw Error();return {rows:records(i,await r.text()),ok:true,ts:Date.now()}}catch{return {rows:[],ok:false,ts:old.sources[i]?.ts||0}}}));
 
- await localizeEditorial(results,old,env);
  const now=Date.now(), merged=new Map(), firstDetections=new Map();
  const archiveKey = row=>publicationKey(row[5])+(versionedBulletin(row[5]) ? '' : '|'+row[2]);
  const merge = row=>{

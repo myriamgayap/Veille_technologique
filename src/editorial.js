@@ -62,15 +62,89 @@ const reviewedActions = {
   }
 };
 
+let editorialFrenchMode = pref('editorialLanguage')==='fr';
+
+function editorialDisplayRow(row) {
+  if (!editorialFrenchMode || editorialByName.get(row[1])?.language!=='en') return row;
+  const translated = editorialFrench[publicationId(row)];
+  if (!translated) return row;
+  const result = [...row];
+  result[3] = translated;
+  return result;
+}
+
+const englishGuides = {
+  ai: {
+    priority:'Test if useful',
+    affected:'People who already use the announced tool or API, or are evaluating a similar AI use case.',
+    action:'Read the source for access requirements and limitations. If the change is relevant, run a small test using non-sensitive examples and compare it with your current approach.',
+    verify:'Record output quality, time saved and any documented costs before changing your workflow.'
+  },
+  models: {
+    priority:'Evaluate',
+    affected:'Teams considering new models, libraries or datasets for a project.',
+    action:'Check the license, resource requirements and documented limitations. Then run a test in a separate environment with no confidential data.',
+    verify:'Compare the model with your current option using the same two or three representative examples.'
+  },
+  devops: {
+    priority:'Check if affected',
+    affected:'Teams using the GitHub feature mentioned in the announcement.',
+    action:'Check whether the change affects your workflows, permissions or deadlines. Try it in a test repository before changing production.',
+    verify:'Confirm the workflow still passes and permissions have not broadened.'
+  },
+  cloud: {
+    priority:'Check if affected',
+    affected:'Teams using the network, web or cloud services described in the announcement.',
+    action:'Check whether the feature, region and conditions match your setup. Test the change separately and prepare a rollback before you change production.',
+    verify:'Compare behaviour and logs before and after the test.'
+  },
+  read: {
+    priority:'Read and assess',
+    affected:'People who follow or use the technology discussed in the article.',
+    action:'Identify what actually changed. If that affects a decision, cost or deadline, confirm it with the original source and write down the next step.',
+    verify:'Distinguish a reported change from an official announcement and an announcement from general availability.'
+  },
+  cyber: {
+    priority:'Check if affected',
+    affected:'Organisations that use the products or versions named in the advisory.',
+    action:'Check your inventory against the official notice. If you are affected, send the notice to the system owner and validate the vendor’s fix or mitigation in a test environment.',
+    verify:'Confirm the installed version and normal operation after the change. Do not infer fixed versions from the headline.'
+  }
+};
+
+const englishReviewedActions = {
+  'https://blog.github.com/changelog/2026-12-08-dependabot-will-require-docker-v23-or-higher-ga': {
+    priority:'Plan if affected',
+    affected:'Teams running Dependabot updates with Docker on their own self-hosted runners.',
+    action:'GitHub says this setup will require Docker Engine 23.0.0 or later from 1 February 2027. Inventory the relevant runners, check their Docker versions and test the upgrade on one runner.',
+    verify:'Run a Dependabot update on the test runner and confirm that it completes.'
+  },
+  'https://huggingface.co/blog/recall-eval': {
+    priority:'Test if useful',
+    affected:'Teams building an AI agent that retrieves information from past conversations or documents.',
+    action:'Choose three fictional facts for the agent to recall after several exchanges. Then ask for a fact that is absent and see whether the agent can say it does not know.',
+    verify:'Count correct recalls and invented answers. Keep the same examples when comparing versions.'
+  },
+  'https://blog.cloudflare.com/consent-aware-rum-zaraz': {
+    priority:'Check if affected',
+    affected:'Sites using Cloudflare Zaraz that are considering real-user performance monitoring.',
+    action:'If you use Zaraz, compare monitoring on a test site before and after a visitor consents. Check Cloudflare’s conditions for your plan and regions.',
+    verify:'Check the network requests and dashboard to confirm that measurements appear only under the expected conditions.'
+  }
+};
+
 function contextualAction(row) {
   const source = editorialByName.get(row[1]);
   const cyber = officialSecurityPublication(row);
   if (!source && !cyber) return null;
-  const guide = reviewedActions[publicationId(row)] || editorialGuides[source?.guide || 'cyber'];
+  const english = !editorialFrenchMode && (source?.language==='en' || row[1]===sources[msrcIndex] || row[1]===sources[kevIndex]);
+  const guide = (english ? englishReviewedActions : reviewedActions)[publicationId(row)] ||
+    (english ? englishGuides : editorialGuides)[source?.guide || 'cyber'];
   return {
-    ...guide, row,
-    priority:cyber && (row[0]==='Alertes cyber' || row[6]==='Exploitation confirmée') ? 'À vérifier en priorité si concerné' : guide.priority,
-    kind:cyber ? 'Avis cyber' : 'Actualité'
+    ...guide, row, english,
+    priority:cyber && (row[0]==='Alertes cyber' || row[6]==='Exploitation confirmée') ?
+      (english ? 'Check first if affected' : 'À vérifier en priorité si concerné') : guide.priority,
+    kind:cyber ? (english ? 'Security advisory' : 'Avis cyber') : (english ? 'Tech news' : 'Actualité')
   };
 }
 
@@ -102,43 +176,47 @@ function homeShortcuts() {
 
 function newsCard(row) {
   return `<article><span class="tag">${esc(row[0])}</span><h3>${link(row[5],row[3])}</h3>
-    <p><small>${esc(row[1])} · ${date(row[2])}</small></p>${actionButton(row,[])}</article>`;
+    <p><small>${esc(row[1])} · ${date(row[2])}${editorialByName.get(row[1])?.language==='en'?' · Source en anglais':''}</small></p>${actionButton(row,[])}</article>`;
 }
 
 function newsSection(compact=false) {
   return '<section class="news-desk" aria-label="Actualités IA et tech">'+
     '<div class="row"><h2>Actualités IA &amp; tech</h2>'+(compact?'<button type="button" onclick="go(newsTab)">Toutes les actualités</button>':'')+'</div>'+
+    (compact?'':'<div class="filters" aria-label="Langue des actualités"><button type="button" data-editorial-language="original" aria-pressed="'+!editorialFrenchMode+'">Titres originaux · actions en anglais</button><button type="button" data-editorial-language="fr" aria-pressed="'+editorialFrenchMode+'">Version française si disponible</button></div>')+
     '<p>Nouveaux outils, modèles et évolutions : ces publications sont séparées des pannes et des alertes cyber.</p>'+
     editorialThemes.map(label=>{
       const rows = newsRows(label,compact?2:6);
       return '<section><h3>'+esc(label)+'</h3><div class="highlights">'+
         (rows.length?rows.map(newsCard).join(''):'<article>Aucune publication chargée pour ce thème. Voir l’état des flux dans <button type="button" onclick="go(3)">Sources</button>.</article>')+
         '</div></section>';
-    }).join('')+(compact?'':'<p><small>Les titres sont présentés en français. Les liens ouvrent les articles originaux, parfois en anglais. Les recommandations du site sont des points de départ.</small></p>')+'</section>';
+    }).join('')+(compact?'':'<p><small>Les articles restent accessibles dans leur langue d’origine. Les conseils des sources anglophones sont en anglais par défaut. La version française reprend les traductions déjà vérifiées lorsqu’elles existent.</small></p>')+'</section>';
 }
 
 function actionDesk() {
   const relevant = items().filter(row=>matchesTechnologies(rowTechnology(row)));
   const selected = [
-    relevant.find(row=>contextualAction(row)?.priority==='À vérifier en priorité si concerné'),
+    relevant.find(row=>['À vérifier en priorité si concerné','Check first if affected'].includes(contextualAction(row)?.priority)),
     relevant.find(row=>editorialByName.has(row[1]) && row[0]==='IA'),
     relevant.find(row=>editorialByName.has(row[1]) && row[0]==='Nouveautés tech')
   ].filter(Boolean);
   return selected.length ? '<section class="news-desk"><h3>Par quoi commencer ?</h3><div class="highlights">'+selected.map(row=>{
     const action = contextualAction(row);
     return `<article><span class="tag">${esc(action.priority)}</span><h3>${esc(row[3])}</h3>
-      <p><small>${esc(row[1])} · ${date(row[2])}</small></p>${actionButton(row,[])}</article>`;
+      <p><small>${esc(row[1])} · ${date(row[2])}${editorialByName.get(row[1])?.language==='en'?' · Source en anglais':''}</small></p>${actionButton(row,[])}</article>`;
   }).join('')+'</div></section>' : '';
 }
 
 function contextualActionMarkup(action) {
   const row = action.row;
-  return `<article id="action-detail"><span class="tag">${esc(action.priority)}</span>
+  const labels = action.english
+    ? ['Who is affected?', 'What should I do next?', 'Practical guidance', 'How can I verify it?', 'This is practical guidance from Signal. Check the original source for official recommendations.']
+    : ['Suis-je concernée ?', 'Que faire maintenant ?', 'Conseil pratique du site', 'Comment vérifier ?', 'Ce conseil est une piste de vérification. Consulte la source pour les recommandations officielles.'];
+  return `<article id="action-detail" lang="${action.english?'en':'fr'}"><span class="tag">${esc(action.priority)}</span>
     <h3 tabindex="-1">${esc(row[3])}</h3><p><small>${esc(action.kind)} · ${date(row[2])} · ${link(row[5],row[1])}</small></p>
-    <h4>Suis-je concernée ?</h4><p>${esc(action.affected)}</p>
-    <h4>Que faire maintenant ?</h4><p><strong>Conseil pratique du site</strong> · ${esc(action.action)}</p>
-    <h4>Comment vérifier ?</h4><p>${esc(action.verify)}</p>
-    <p><small>Ce conseil est une piste de vérification, pas une consigne officielle. Consulte la source pour les détails.</small></p></article>`;
+    <h4>${labels[0]}</h4><p>${esc(action.affected)}</p>
+    <h4>${labels[1]}</h4><p><strong>${labels[2]}</strong> · ${esc(action.action)}</p>
+    <h4>${labels[3]}</h4><p>${esc(action.verify)}</p>
+    <p><small>${labels[4]}</small></p></article>`;
 }
 
 function githubFrenchTitle(components, status) {
@@ -166,3 +244,13 @@ function frenchLegacyRow(row) {
   display[13]=row[3]+' '+row[4];
   return display;
 }
+
+document.addEventListener('click', event=>{
+  const button = event.target.closest('button[data-editorial-language]');
+  if (!button) return;
+  const choice = button.dataset.editorialLanguage;
+  editorialFrenchMode = choice==='fr';
+  put('editorialLanguage',choice);
+  render();
+  $(`button[data-editorial-language="${choice}"]`)?.focus();
+});

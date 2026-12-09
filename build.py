@@ -17,7 +17,6 @@ editorial_sources = json.loads((src / "editorial-sources.json").read_text(encodi
 editorial_fr = json.loads((src / "editorial-fr.json").read_text(encoding="utf-8"))
 registry = ("const editorialSources = " + json.dumps(editorial_sources, ensure_ascii=False) + ";\n"
             + "const editorialFrench = " + json.dumps(editorial_fr, ensure_ascii=False) + ";\n")
-translation = (src / "editorial-translation.js").read_text(encoding="utf-8")
 marker = "let ctx=radar"
 if app.count(marker) != 1:
     raise ValueError("Point d'insertion des événements introuvable ou ambigu")
@@ -27,4 +26,4 @@ for name, content in assets.items():
     (public / name).write_text(content, encoding="utf-8")
 worker = root / "dist/server"
 worker.mkdir(parents=True, exist_ok=True)
-(worker / "index.js").write_text("const assets=" + json.dumps(assets) + ";\n" + registry + bulletins + "\n" + translation + "\n" + (src / "archive.js").read_text(encoding="utf-8"), encoding="utf-8")
+(worker / "index.js").write_text("const assets=" + json.dumps(assets) + ";\n" + registry + bulletins + "\n" + (src / "archive.js").read_text(encoding="utf-8"), encoding="utf-8")
