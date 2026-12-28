@@ -34,8 +34,9 @@ test('Les nouveautés récoltées sont archivées sans recopier l’article',asy
   const env = {BUCKET:{get:async()=>null,put:async(key,value)=>{committed=JSON.parse(value)}}};
   const res=await worker.fetch(new Request('https://test.invalid/archive'),env);
   assert.equal(res.status,200);
-  assert.equal(committed.rows.length,sources.length);
-  assert.ok(committed.rows.every(row=>row[3]==='Nouvelle publication' && row[4]===''));
+  const feedRows=committed.rows.filter(row=>row[6]!=='Article de presse');
+  assert.equal(feedRows.length,sources.length);
+  assert.ok(feedRows.every(row=>row[3]==='Nouvelle publication' && row[4]===''));
   assert.ok(committed.sources.slice(8).every(status=>status.ok));
 });
 
@@ -51,6 +52,28 @@ test('Les nouveaux titres anglophones sont archivés sans service de traduction'
   const env={BUCKET:{get:async()=>null,put:async(key,value)=>{committed=JSON.parse(value)}}};
   const res=await worker.fetch(new Request('https://test.invalid/archive'),env);
   assert.equal(res.status,200);
-  assert.equal(committed.rows.length,sources.length);
-  assert.equal(committed.rows.filter(row=>row[3]==='New release').length,sources.filter(source=>source.language==='en').length);
+  const feedRows=committed.rows.filter(row=>row[6]!=='Article de presse');
+  assert.equal(feedRows.length,sources.length);
+  assert.equal(feedRows.filter(row=>row[3]==='New release').length,sources.filter(source=>source.language==='en').length);
+});
+
+test('Migration de l’archive : nouveaux flux, cas relus et historique conservé',async t=>{
+  const at=new Date(Date.now()-60000).toISOString();
+  const oldRow=['Avis cyber','CERT-FR · Avis',at,'History','', 'https://cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-9999/','Avis'];
+  const old={at:Date.now(),rows:[oldRow],sources:Array.from({length:8},()=>({ok:true,ts:Date.now()}))};
+  const seen=[];
+  t.mock.method(globalThis,'fetch',async url=>{
+    seen.push(String(url));
+    return new Response('',{status:503});
+  });
+  let committed;
+  const env={BUCKET:{get:async()=>({json:async()=>old}),put:async(key,value)=>{committed=JSON.parse(value)}}};
+  const res=await worker.fetch(new Request('https://test.invalid/archive'),env);
+  assert.equal(res.status,200);
+  assert.equal(committed.sources.length,8+sources.length);
+  assert.ok(seen.includes('https://therecord.media/feed'));
+  assert.ok(committed.rows.some(row=>row[3]==='History'));
+  const curated=committed.rows.find(row=>row[3].startsWith('Cegid cyberattack'));
+  assert.equal(curated[0],'Actualités cyber');
+  assert.equal(curated[8]??null,null);
 });

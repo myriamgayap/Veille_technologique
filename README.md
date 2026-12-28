@@ -28,7 +28,7 @@ Les actualités et les avis cyber sans fiche dédiée ont aussi un bouton **Que 
 
 L’accueil et **Incidents IT** regroupent les articles récents issus de la presse spécialisée, en distinguant articles, revendications, alertes officielles et pannes de service. Les filtres France / Europe (par défaut), France, Banques & finance et Monde utilisent des indices dans les titres et les résumés, et ne constituent pas une localisation vérifiée. Les cas relus sont accompagnés d’un résumé original et de conseils d’action en anglais, sans inventer de confirmation. Les autres articles renvoient à leur source et à des pistes de vérification générales.
 
-Cinq flux sont ajoutés : The Record, BleepingComputer, SecurityWeek, Le Monde Informatique (sécurité) et Cyberattaque.org. Les flux sont interrogeables sur /feed/15 à /feed/19. Les nouvelles sources s’affichent directement sur Vercel ; leur archivage serveur nécessite également la mise à jour du Worker. Aucune modification des synthèses stockées sur l’appareil ni des alertes e-mail.
+Cinq flux sont ajoutés : The Record, BleepingComputer, SecurityWeek, Le Monde Informatique (sécurité) et Cyberattaque.org. Les flux sont interrogeables sur /feed/15 à /feed/19. Les nouvelles sources s’affichent directement sur Vercel ; le Worker archive également les cinq flux, et conserve les cas relus qui ne sont plus présents dans les flux courts. La collecte quotidienne contrôle aussi les cinq nouveaux flux. Aucune modification des synthèses stockées sur l’appareil ni des alertes e-mail.
 
 ## Sources et collecte
 
@@ -47,7 +47,7 @@ Les flux sont déclarés dans `src/editorial-sources.json`. Les routes Vercel `/
 - **CISA · KEV** recense les vulnérabilités dont l’exploitation est confirmée, tous éditeurs confondus. La date affichée correspond à l’ajout au catalogue. [Catalogue CISA](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
 - **CNIL** fournit les publications sur la réglementation et la protection des données. **Microsoft Research** alimente la veille IA. **GitHub Status** fournit les incidents confirmés. Les messages de **BleepingComputer sur Bluesky** restent dans les signaux à vérifier jusqu’à leur validation.
 - Les ressources en consultation manuelle incluent les pages de statut Microsoft, l’ANSSI, son Observatoire des métiers et EUR-Lex. Le suivi local indique **Lien ouvert** lorsque le visiteur ouvre une de ces ressources.
-- Le navigateur interroge les flux à l’ouverture, puis chaque minute pendant la consultation. Il consulte l’archive au démarrage puis toutes les dix minutes. Le Worker conserve jusqu’à 2 500 entrées sur 190 jours. Les dates de première détection ou d’ajout au fil inconnues sont indiquées comme **Non mesuré**.
+- Le navigateur interroge les flux à l’ouverture, puis chaque minute pendant la consultation. Il consulte l’archive au démarrage puis toutes les dix minutes. Le Worker conserve jusqu’à 5 000 entrées sur 190 jours. Les dates de première détection ou d’ajout au fil inconnues sont indiquées comme **Non mesuré**.
 
 ## Lancer le projet
 

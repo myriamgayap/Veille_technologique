@@ -20,11 +20,11 @@ function records(i,raw){
 async function archive(env){
  const bucket=env.BUCKET;if(!bucket)return Response.json({error:'Stockage indisponible'},{status:503});
  let obj=await bucket.get('veille.json'),old=obj?await obj.json():{rows:[],sources:[]};
- if(Date.now()-(old.at||0)<600000)return Response.json(old);
+ if(old.sources?.length===feeds.length && Date.now()-(old.at||0)<600000)return Response.json(old);
  let results=await Promise.all(feeds.map(async(url,i)=>{try{let r=await fetch(url,{signal:AbortSignal.timeout(9000)});if(!r.ok)throw Error();return {rows:records(i,await r.text()),ok:true,ts:Date.now()}}catch{return {rows:[],ok:false,ts:old.sources[i]?.ts||0}}}));
 
  const now=Date.now(), merged=new Map(), firstDetections=new Map();
- const archiveKey = row=>publicationKey(row[5])+(versionedBulletin(row[5]) ? '' : '|'+row[2]);
+ const archiveKey = row=>publicationKey(row[5])+((versionedBulletin(row[5]) || row[0]==='Actualités cyber') ? '' : '|'+row[2]);
  const merge = row=>{
    const key = archiveKey(row), previous = merged.get(key);
    if (previous && versionedBulletin(row[5])) {
@@ -41,6 +41,12 @@ async function archive(env){
    if (!firstDetections.has(id)) firstDetections.set(id, row[8] ?? null);
    merge(row);
  }
+ // Include reviewed articles missing from short RSS windows, without inventing their detection dates.
+ for (const c of reviewedCyberCases) {
+   const row = ['Actualités cyber',c.source,c.date,c.title,c.summary,c.url,'Article de presse'];
+   const id = publicationKey(row[5]);
+   if (!firstDetections.has(id)) { firstDetections.set(id,null); merge(row); }
+ }
  for (const result of results) {
    for (const row of result.rows) {
      if (!/^https?:\/\//i.test(row[5]) || !Number.isFinite(Date.parse(row[2]))) continue;
@@ -55,7 +61,7 @@ async function archive(env){
    return published <= now && published > now-190*86400000;
  });
 
- let state={at:now,rows:retained.sort((a,b)=>Date.parse(b[10] || b[2])-Date.parse(a[10] || a[2])).slice(0,2500),sources:results.map(({ok,ts})=>({ok,ts}))};
+ let state={at:now,rows:retained.sort((a,b)=>Date.parse(b[10] || b[2])-Date.parse(a[10] || a[2])).slice(0,5000),sources:results.map(({ok,ts})=>({ok,ts}))};
  await bucket.put('veille.json',JSON.stringify(state));return Response.json(state)
 }
 export default {async fetch(req,env){let path=new URL(req.url).pathname;if(path==='/archive')return archive(env);if(/^\/feed\/\d+$/.test(path) && Number(path.slice(6))<feeds.length){let i=Number(path.slice(6)),url=i===3?feeds[i].replace('incidents.json','incidents/unresolved.json'):feeds[i];try{let r=await fetch(url,{cf:{cacheTtl:15,cacheEverything:true}});return new Response(r.body,{status:r.status,headers:{'content-type':(i===3||i===4||i===7)?'application/json':'application/xml'}})}catch{return new Response('',{status:503})}}let key=path==='/'?'index.html':path.slice(1);return Object.hasOwn(assets,key)?new Response(assets[key],{headers:{'content-type':key.endsWith('js')?'application/javascript; charset=utf-8':'text/html; charset=utf-8'}}):new Response('',{status:404})},async scheduled(_,env){await archive(env)}}

@@ -11,7 +11,7 @@ module.exports = async function collectDaily(request, response) {
     if (!Number.isFinite(at) || Date.now()-at > 15*60000 || !Array.isArray(sources)) {
       throw new Error('Archive non actualisée');
     }
-    const failed = [0,2,5,6,7].filter(i=>!sources[i]?.ok);
+    const failed = [0,2,5,6,7,15,16,17,18,19].filter(i=>!sources[i]?.ok);
     return response.status(failed.length ? 502 : 200).json({at,failed});
   } catch {
     return response.status(502).json({error:'Collecte serveur indisponible'});

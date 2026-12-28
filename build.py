@@ -15,7 +15,7 @@ guidance = (src / "guidance.js").read_text(encoding="utf-8")
 editorial = (src / "editorial.js").read_text(encoding="utf-8")
 editorial_sources = json.loads((src / "editorial-sources.json").read_text(encoding="utf-8"))
 editorial_fr = json.loads((src / "editorial-fr.json").read_text(encoding="utf-8"))
-registry = ("const editorialSources = " + json.dumps(editorial_sources, ensure_ascii=False) + ";\n"
+registry = (src / "reviewed-cyber.js").read_text(encoding="utf-8") + "\n" + ("const editorialSources = " + json.dumps(editorial_sources, ensure_ascii=False) + ";\n"
             + "const editorialFrench = " + json.dumps(editorial_fr, ensure_ascii=False) + ";\n")
 marker = "let ctx=radar"
 if app.count(marker) != 1:
