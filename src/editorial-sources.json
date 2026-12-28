@@ -5,5 +5,10 @@
   {"name":"Next","theme":"Nouveautés tech","language":"fr","site":"https://next.ink/","feed":"https://next.ink/feed/","guide":"read"},
   {"name":"Google DeepMind","theme":"IA","language":"en","site":"https://deepmind.google/blog/","feed":"https://deepmind.google/blog/feed/basic/","guide":"ai"},
   {"name":"Cloudflare Blog","theme":"Nouveautés tech","language":"en","site":"https://blog.cloudflare.com/","feed":"https://blog.cloudflare.com/rss/","guide":"cloud"},
-  {"name":"Ars Technica · IT","theme":"Nouveautés tech","language":"en","site":"https://arstechnica.com/information-technology/","feed":"https://arstechnica.com/information-technology/feed/","guide":"read"}
+  {"name":"Ars Technica · IT","theme":"Nouveautés tech","language":"en","site":"https://arstechnica.com/information-technology/","feed":"https://arstechnica.com/information-technology/feed/","guide":"read"},
+  {"name":"The Record","theme":"Actualités cyber","language":"en","site":"https://therecord.media/","feed":"https://therecord.media/feed","guide":"cyber-news"},
+  {"name":"BleepingComputer","theme":"Actualités cyber","language":"en","site":"https://www.bleepingcomputer.com/","feed":"https://www.bleepingcomputer.com/feed/","guide":"cyber-news"},
+  {"name":"SecurityWeek","theme":"Actualités cyber","language":"en","site":"https://www.securityweek.com/","feed":"https://www.securityweek.com/feed/","guide":"cyber-news"},
+  {"name":"Le Monde Informatique · Sécurité","theme":"Actualités cyber","language":"fr","site":"https://www.lemondeinformatique.fr/cybersecurite-conformite","feed":"https://www.lemondeinformatique.fr/flux-rss/thematique/securite/rss.xml","guide":"cyber-news"},
+  {"name":"Cyberattaque.org","theme":"Actualités cyber","language":"fr","site":"https://www.cyberattaque.org/","feed":"https://www.cyberattaque.org/feed/","guide":"cyber-news"}
 ]

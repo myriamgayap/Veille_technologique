@@ -50,6 +50,26 @@
     {
       "source": "/feed/14",
       "destination": "https://arstechnica.com/information-technology/feed/"
+    },
+    {
+      "source": "/feed/15",
+      "destination": "https://therecord.media/feed"
+    },
+    {
+      "source": "/feed/16",
+      "destination": "https://www.bleepingcomputer.com/feed/"
+    },
+    {
+      "source": "/feed/17",
+      "destination": "https://www.securityweek.com/feed/"
+    },
+    {
+      "source": "/feed/18",
+      "destination": "https://www.lemondeinformatique.fr/flux-rss/thematique/securite/rss.xml"
+    },
+    {
+      "source": "/feed/19",
+      "destination": "https://www.cyberattaque.org/feed/"
     }
   ],
   "crons": [

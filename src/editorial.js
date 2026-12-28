@@ -1,6 +1,33 @@
 const newsTab = tabs.push('Actualités IA & tech') - 1;
 const editorialByName = new Map(editorialSources.map(source=>[source.name,source]));
 const editorialThemes = ['IA','Nouveautés tech'];
+// Title-based relevance hints, not verified country attribution.
+const europeHint = /\b(?:france|french|fran[cç]ais(?:e|es)?|paris|lyon|europe(?:an|enne)?|européen(?:ne)?|belgi(?:um|que|an)|luxembourg|german(?:y)?|allemagne|ital(?:y|ie|ian)|spain|espagne|spanish|netherlands|dutch|pays-bas|uk|united kingdom|british|royaume-uni|swiss|suisse|poland|polish|pologne|portugal|sweden|suède|norway|norvège|finland|finlande|denmark|danemark|ireland|irlande|austria|autriche|greece|grèce|cegid|qonto|arkéa|arkea|bred|bnp paribas|floa|mistral ai|dataiku|totalenergies|suez)\b/i;
+const franceHint = /\b(?:france|french|fran[cç]ais(?:e|es)?|paris|lyon|cegid|qonto|arkéa|arkea|bred|floa|mistral ai|dataiku)\b/i;
+const financeHint = /\b(?:banks?|banking|banques?|bancaires?|fintech|payment[s]?|paiements?|credit|crédit|finance|financial|affacturage|iban|cegid|qonto|arkéa|arkea|bred|bnp paribas|floa|fidelity)\b/i;
+let cyberFilter='europe';
+function cyberNewsSection(compact=false) {
+  const all=items().filter(row=>row[0]===cyberNewsTheme && recent(row,30) && Date.parse(row[2])<=Date.now());
+  const text=row=>row[3]+' '+row[4];
+  const reviewed=row=>reviewedCyberByUrl.has(publicationId(row));
+  const order=(a,b)=>Date.parse(b[2])-Date.parse(a[2]);
+  const matched=all.filter(row=>cyberFilter==='all'||(cyberFilter==='finance'?financeHint.test(text(row)):cyberFilter==='france'?franceHint.test(text(row)):europeHint.test(text(row))));
+  const prioritized=[...matched.filter(reviewed).sort(order),...matched.filter(row=>!reviewed(row)).sort(order)];
+  const rows=prioritized.slice(0,compact?4:40);
+  return '<section class="news-desk" aria-label="Actualités cyber"><div class="row"><h2>Cyberattaques &amp; actualités cyber</h2>'+
+    (compact?'<button type="button" onclick="go(1)">Voir les incidents</button>':'')+'</div>'+
+    '<p>France et Europe en priorité · Presse spécialisée, distincte des alertes officielles et des pannes de service. Les articles et revendications ne sont pas automatiquement des incidents confirmés.</p>'+
+    '<div class="filters">'+[['europe','France / Europe'],['france','France'],['finance','Banques & finance'],['all','Monde']].map(([key,title])=>'<button type="button" data-cyber-filter="'+key+'" aria-pressed="'+(cyberFilter===key)+'">'+title+'</button>').join('')+'</div>'+
+    '<p><small>30 derniers jours · recherche indicative dans les titres, résumés vérifiés en tête. Monde affiche toutes les sources.</small></p><div class="highlights">'+
+    (rows.length?rows.map(row=>'<article><span class="tag">'+(reviewed(row)?'Article vérifié · voir la source':'Presse · à vérifier')+'</span><h3>'+link(row[5],row[3])+'</h3>'+(row[4]?'<p>'+esc(row[4])+'</p>':'')+'<p><small>'+esc(row[1])+' · '+date(row[2])+'</small></p>'+actionButton(row,[])+'</article>').join(''):'<article>Aucun article correspondant reçu. Consulte les sources ou élargis le filtre.</article>')+'</div></section>';
+}
+document.addEventListener('click',event=>{
+  const button=event.target.closest('button[data-cyber-filter]');
+  if(!button)return;
+  cyberFilter=button.dataset.cyberFilter;
+  render();
+  document.querySelector('button[data-cyber-filter="'+cyberFilter+'"]')?.focus();
+});
 
 const editorialGuides = {
   ai: {
@@ -32,6 +59,12 @@ const editorialGuides = {
     affected:'Personnes qui suivent le sujet ou le produit évoqué dans l’article.',
     action:'Lis l’article et identifie le fait nouveau. Si cela change un choix, un coût ou une échéance pour toi, vérifie le point auprès de la source officielle et note la prochaine décision. Sinon, aucune action immédiate.',
     verify:'Distingue ce qui est annoncé de ce qui est déjà disponible.'
+  },
+  'cyber-news': {
+    priority:'À vérifier si concerné',
+    affected:'Organisations ou utilisateurs mentionnés par l’article, et leurs prestataires concernés. Un article de presse ne confirme pas une compromission.',
+    action:'Vérifie le périmètre et le statut auprès de l’organisation concernée. Si une dépendance existe, informe son responsable, conserve les preuves et applique le plan de continuité validé.',
+    verify:'Vérifie les communications officielles avant de conclure à une fuite, à une intrusion ou à un rétablissement.'
   },
   cyber: {
     priority:'À vérifier',
@@ -65,6 +98,11 @@ const reviewedActions = {
 let editorialFrenchMode = pref('editorialLanguage')==='fr';
 
 function editorialDisplayRow(row) {
+  const reviewed = reviewedCyberByUrl.get(publicationId(row));
+  if(reviewed) {
+    row=[...row]; row[3]=reviewed.title;row[4]=reviewed.summary;
+    row[6]='Article de presse';
+  }
   if (!editorialFrenchMode || editorialByName.get(row[1])?.language!=='en') return row;
   const translated = editorialFrench[publicationId(row)];
   if (!translated) return row;
@@ -104,6 +142,12 @@ const englishGuides = {
     action:'Identify what actually changed. If that affects a decision, cost or deadline, confirm it with the original source and write down the next step.',
     verify:'Distinguish a reported change from an official announcement and an announcement from general availability.'
   },
+  'cyber-news': {
+    priority:'Check if affected',
+    affected:'Organisations, customers and suppliers named in the report. A media report alone does not establish a compromise.',
+    action:'Check the affected services and scope with the organisation through its official channels. If your environment depends on it, notify the owner and follow the approved incident and continuity procedures.',
+    verify:'Confirm the incident status, any data exposure and service restoration with the official source.'
+  },
   cyber: {
     priority:'Check if affected',
     affected:'Organisations that use the products or versions named in the advisory.',
@@ -137,14 +181,16 @@ function contextualAction(row) {
   const source = editorialByName.get(row[1]);
   const cyber = officialSecurityPublication(row);
   if (!source && !cyber) return null;
-  const english = !editorialFrenchMode && (source?.language==='en' || row[1]===sources[msrcIndex] || row[1]===sources[kevIndex]);
-  const guide = (english ? englishReviewedActions : reviewedActions)[publicationId(row)] ||
+  const english = !editorialFrenchMode && (row[0]===cyberNewsTheme || source?.language==='en' || row[1]===sources[msrcIndex] || row[1]===sources[kevIndex]);
+  const reviewed = reviewedCyberByUrl.get(publicationId(row));
+  const guide = (english && reviewed ? {priority:'Check if affected',affected:reviewed.summary,action:reviewed.action,verify:reviewed.verify} : null) ||
+    (english ? englishReviewedActions : reviewedActions)[publicationId(row)] ||
     (english ? englishGuides : editorialGuides)[source?.guide || 'cyber'];
   return {
     ...guide, row, english,
     priority:cyber && (row[0]==='Alertes cyber' || row[6]==='Exploitation confirmée') ?
       (english ? 'Check first if affected' : 'À vérifier en priorité si concerné') : guide.priority,
-    kind:cyber ? (english ? 'Security advisory' : 'Avis cyber') : (english ? 'Tech news' : 'Actualité')
+    kind:cyber ? (english ? 'Security advisory' : 'Avis cyber') : row[0]===cyberNewsTheme ? (english?'Cyber news · media report':'Actualité cyber · presse') : (english ? 'Tech news' : 'Actualité')
   };
 }
 
@@ -195,6 +241,7 @@ function newsSection(compact=false) {
 function actionDesk() {
   const relevant = items().filter(row=>matchesTechnologies(rowTechnology(row)));
   const selected = [
+    relevant.find(row=>reviewedCyberByUrl.has(publicationId(row)) && recent(row,30)),
     relevant.find(row=>['À vérifier en priorité si concerné','Check first if affected'].includes(contextualAction(row)?.priority)),
     relevant.find(row=>editorialByName.has(row[1]) && row[0]==='IA'),
     relevant.find(row=>editorialByName.has(row[1]) && row[0]==='Nouveautés tech')

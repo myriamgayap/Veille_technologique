@@ -52,5 +52,5 @@ test('Les nouveaux titres anglophones sont archivés sans service de traduction'
   const res=await worker.fetch(new Request('https://test.invalid/archive'),env);
   assert.equal(res.status,200);
   assert.equal(committed.rows.length,sources.length);
-  assert.equal(committed.rows.filter(row=>row[3]==='New release').length,sources.length-1);
+  assert.equal(committed.rows.filter(row=>row[3]==='New release').length,sources.filter(source=>source.language==='en').length);
 });

@@ -24,6 +24,12 @@ Dans **Vue d’ensemble** ou **Actions recommandées**, ouvrir **Mes technologie
 
 Les actualités et les avis cyber sans fiche dédiée ont aussi un bouton **Que faire ?** : il affiche qui peut être concerné, une prochaine étape et un contrôle à faire. Ces conseils sont proposés par le site et clairement distincts des recommandations officielles. Une annonce n’est pas une urgence et une vulnérabilité n’est prioritaire pour toi que si ton environnement est concerné.
 
+## Cyberattaques et actualités cyber
+
+L’accueil et **Incidents IT** regroupent les articles récents issus de la presse spécialisée, en distinguant articles, revendications, alertes officielles et pannes de service. Les filtres France / Europe (par défaut), France, Banques & finance et Monde utilisent des indices dans les titres et les résumés, et ne constituent pas une localisation vérifiée. Les cas relus sont accompagnés d’un résumé original et de conseils d’action en anglais, sans inventer de confirmation. Les autres articles renvoient à leur source et à des pistes de vérification générales.
+
+Cinq flux sont ajoutés : The Record, BleepingComputer, SecurityWeek, Le Monde Informatique (sécurité) et Cyberattaque.org. Les flux sont interrogeables sur /feed/15 à /feed/19. Les nouvelles sources s’affichent directement sur Vercel ; leur archivage serveur nécessite également la mise à jour du Worker. Aucune modification des synthèses stockées sur l’appareil ni des alertes e-mail.
+
 ## Sources et collecte
 
 La rubrique **Actualités IA & tech** donne la priorité aux sources anglophones, avec leurs titres originaux et des conseils en anglais pour les sources anglophones. Le bouton « Version française si disponible » affiche les traductions vérifiées et des conseils en français. Les liens mènent aux publications originales :

@@ -27,7 +27,7 @@ function githubPublications(incidents) {
 }
 
 function feedCandidates() {
-  return [...seed, ...Object.values(db).flatMap(source=>source.rows || []), ...githubPublications(db[3]?.inc)];
+  return [...seed, ...reviewedCyberRows, ...Object.values(db).flatMap(source=>source.rows || []), ...githubPublications(db[3]?.inc)];
 }
 
 function rememberPublications(rows, detected, enterFeed) {
@@ -53,7 +53,7 @@ function officialSecurityPublication(row) {
 }
 
 function showArchivedPublication(row) {
-  return row[0]==='IA' || row[0]==='Nouveautés tech' || row[0]==='Incident IT' || officialSecurityPublication(row);
+  return row[0]==='Actualités cyber' || row[0]==='IA' || row[0]==='Nouveautés tech' || row[0]==='Incident IT' || officialSecurityPublication(row);
 }
 
 function rememberArchive(state) {
