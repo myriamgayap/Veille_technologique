@@ -12,13 +12,15 @@ function cyberNewsSection(compact=false) {
   const reviewed=row=>reviewedCyberByUrl.has(publicationId(row));
   const order=(a,b)=>Date.parse(b[2])-Date.parse(a[2]);
   const matched=all.filter(row=>cyberFilter==='all'||(cyberFilter==='finance'?financeHint.test(text(row)):cyberFilter==='france'?franceHint.test(text(row)):europeHint.test(text(row))));
-  const prioritized=[...matched.filter(reviewed).sort(order),...matched.filter(row=>!reviewed(row)).sort(order)];
-  const rows=prioritized.slice(0,compact?4:40);
+  const checked=matched.filter(reviewed).sort(order);
+  const recentPress=matched.filter(row=>!reviewed(row)).sort(order);
+  const lead=compact?[...recentPress.slice(0,cyberFilter==='finance'?1:2),...checked.slice(0,cyberFilter==='finance'?3:2)]:checked;
+  const rows=[...lead,...matched.filter(row=>!lead.includes(row)).sort(order)].slice(0,compact?4:40);
   return '<section class="news-desk" aria-label="Actualités cyber"><div class="row"><h2>Cyberattaques &amp; actualités cyber</h2>'+
     (compact?'<button type="button" onclick="go(1)">Voir les incidents</button>':'')+'</div>'+
     '<p>France et Europe en priorité · Presse spécialisée, distincte des alertes officielles et des pannes de service. Les articles et revendications ne sont pas automatiquement des incidents confirmés.</p>'+
     '<div class="filters">'+[['europe','France / Europe'],['france','France'],['finance','Banques & finance'],['all','Monde']].map(([key,title])=>'<button type="button" data-cyber-filter="'+key+'" aria-pressed="'+(cyberFilter===key)+'">'+title+'</button>').join('')+'</div>'+
-    '<p><small>30 derniers jours · recherche indicative dans les titres, résumés vérifiés en tête. Monde affiche toutes les sources.</small></p><div class="highlights">'+
+    '<p><small>30 derniers jours · recherche indicative dans les titres ; dernières actualités et cas relus. Monde affiche toutes les sources.</small></p><div class="highlights">'+
     (rows.length?rows.map(row=>'<article><span class="tag">'+(reviewed(row)?'Article vérifié · voir la source':'Presse · à vérifier')+'</span><h3>'+link(row[5],row[3])+'</h3>'+(row[4]?'<p>'+esc(row[4])+'</p>':'')+'<p><small>'+esc(row[1])+' · '+date(row[2])+'</small></p>'+actionButton(row,[])+'</article>').join(''):'<article>Aucun article correspondant reçu. Consulte les sources ou élargis le filtre.</article>')+'</div></section>';
 }
 document.addEventListener('click',event=>{
